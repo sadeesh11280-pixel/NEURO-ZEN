@@ -22,10 +22,16 @@ describe('translations', () => {
 });
 
 describe('content', () => {
-  it('has a full first week of cards for every goal in both languages', () => {
+  it('has a card for all 30 days for every goal in both languages', () => {
     for (const goal of GOALS) {
-      expect(CARDS[goal].length).toBeGreaterThanOrEqual(7);
+      expect(CARDS[goal]).toHaveLength(30);
+      // No card is accidentally repeated.
+      for (const language of ['en', 'ta'] as const) {
+        expect(new Set(CARDS[goal].map((c) => c[language].title)).size).toBe(30);
+        expect(new Set(CARDS[goal].map((c) => c[language].task)).size).toBe(30);
+      }
       for (const card of CARDS[goal]) {
+        expect(card.ta.task).toMatch(/[஀-௿]/);
         for (const text of [card.en, card.ta]) {
           expect(text.title).not.toBe('');
           expect(text.task).not.toBe('');

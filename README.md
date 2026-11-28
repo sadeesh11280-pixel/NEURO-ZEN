@@ -52,9 +52,9 @@ npx expo-doctor
 - [x] Design system, language switch and game rules
 - [x] Black Zen and light themes
 - [x] Onboarding, 30-day level grid, daily missions, breathing player, progress and settings
-- [x] Challenge cards for days 1-7
+- [x] Challenge cards for all 30 days (120 cards in English and Tamil)
 - [ ] Test on a physical phone
 - [ ] Review of the Tamil text by a fluent reader
-- [ ] Challenge cards for days 8-30 (these days currently repeat the week 1 cards)
+- [ ] Professional review of the safety wording, especially the Urges cards
 - [ ] App icon, splash image and final polish
 - [ ] Installable test build
