@@ -105,6 +105,9 @@ export const en = {
   settings: {
     title: 'Settings',
     language: 'Language',
+    theme: 'Theme',
+    themeDark: 'Black',
+    themeLight: 'Light',
     goals: 'Your 2 goals',
     goalsHint: 'Changes apply to missions you have not finished.',
     about: 'About and safety',

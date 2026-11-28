@@ -7,9 +7,11 @@ import { todayKey } from '@/game/dates';
 import { completeDayIfDone, completeMission, createGame, syncToDate } from '@/game/engine';
 import { buildPlan } from '@/game/program';
 import type { DateKey, GameEvent, GameState, GoalPair, Language } from '@/game/types';
+import type { ThemeMode } from '@/theme';
 
 type SavedData = {
   language: Language;
+  themeMode: ThemeMode;
   goals: GoalPair | null;
   game: GameState | null;
   /** Messages the user has not dismissed yet (hearts lost, day complete...). */
@@ -22,6 +24,7 @@ type AppStore = SavedData & {
   hydrated: boolean;
   today: DateKey;
   setLanguage: (language: Language) => void;
+  setThemeMode: (themeMode: ThemeMode) => void;
   startProgram: (goals: GoalPair) => void;
   changeGoals: (goals: GoalPair) => void;
   finishMission: (missionId: string) => void;
@@ -43,12 +46,14 @@ export const useAppStore = create<AppStore>()(
       hydrated: false,
       today: currentDate(0),
       language: deviceLanguage,
+      themeMode: 'dark',
       goals: null,
       game: null,
       notices: [],
       devDayOffset: 0,
 
       setLanguage: (language) => set({ language }),
+      setThemeMode: (themeMode) => set({ themeMode }),
 
       startProgram: (goals) => {
         const today = currentDate(get().devDayOffset);
@@ -104,8 +109,9 @@ export const useAppStore = create<AppStore>()(
       // Raise this and add `migrate` when the saved shape changes.
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ language, goals, game, notices, devDayOffset }): SavedData => ({
+      partialize: ({ language, themeMode, goals, game, notices, devDayOffset }): SavedData => ({
         language,
+        themeMode,
         goals,
         game,
         notices,

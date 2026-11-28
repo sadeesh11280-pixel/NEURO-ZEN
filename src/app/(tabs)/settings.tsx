@@ -11,12 +11,24 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { GOALS, type Goal } from '@/game/types';
 import { fill, useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors } from '@/theme';
+import { useColors } from '@/theme/useTheme';
 
 export default function Settings() {
   const t = useStrings();
-  const { language, goals, game, today, setLanguage, changeGoals, restartProgram, resetAll, skipDevDays } =
-    useAppStore();
+  const colors = useColors();
+  const {
+    language,
+    themeMode,
+    goals,
+    game,
+    today,
+    setLanguage,
+    setThemeMode,
+    changeGoals,
+    restartProgram,
+    resetAll,
+    skipDevDays,
+  } = useAppStore();
   // Holds a half-made choice: goals are saved only once two are picked.
   const [draft, setDraft] = useState<Goal[] | null>(null);
   const selected = draft ?? goals ?? [];
@@ -45,6 +57,20 @@ export default function Settings() {
       <AppText variant="heading">{t.settings.language}</AppText>
       <OptionRow title="English" language="en" selected={language === 'en'} onPress={() => setLanguage('en')} />
       <OptionRow title="தமிழ்" language="ta" selected={language === 'ta'} onPress={() => setLanguage('ta')} />
+
+      <AppText variant="heading">{t.settings.theme}</AppText>
+      <OptionRow
+        icon="moon-outline"
+        title={t.settings.themeDark}
+        selected={themeMode === 'dark'}
+        onPress={() => setThemeMode('dark')}
+      />
+      <OptionRow
+        icon="sunny-outline"
+        title={t.settings.themeLight}
+        selected={themeMode === 'light'}
+        onPress={() => setThemeMode('light')}
+      />
 
       <AppText variant="heading">{t.settings.goals}</AppText>
       <AppText variant="label" color={colors.textMuted}>

@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useStrings } from '@/i18n';
-import { colors, radius, spacing, TOUCH_TARGET } from '@/theme';
+import { radius, spacing, TOUCH_TARGET } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
 
@@ -10,6 +11,8 @@ type Props = { title: string; subtitle?: string; onBack?: () => void };
 
 export function ScreenHeader({ title, subtitle, onBack }: Props) {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       {onBack ? (
@@ -31,7 +34,7 @@ export function ScreenHeader({ title, subtitle, onBack }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   back: {
     width: TOUCH_TARGET,
@@ -42,4 +45,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titles: { flex: 1 },
-});
+}));

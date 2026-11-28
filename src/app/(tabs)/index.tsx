@@ -1,28 +1,28 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useRef, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { HeartsBar } from '@/components/HeartsBar';
-import { LevelNode, NODE_SIZE, type LevelStatus } from '@/components/LevelNode';
+import { LevelTile, type LevelStatus } from '@/components/LevelTile';
 import { XpBar } from '@/components/XpBar';
 import { isDayLocked, PROGRAM_DAYS } from '@/game/engine';
 import { WEEKS, weekOf, type Week } from '@/game/program';
 import { fill, useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
-const ROW_HEIGHT = 84;
-/** Horizontal positions that make the path wind left and right. */
-const WINDING = [0.5, 0.74, 0.82, 0.64, 0.36, 0.18, 0.26];
+const COLUMNS = 4;
 
 export default function Journey() {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   const game = useAppStore((s) => s.game);
   const today = useAppStore((s) => s.today);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -49,12 +49,12 @@ export default function Journey() {
           </View>
           <View style={styles.headerRow}>
             <View style={styles.stat}>
-              <Ionicons name="flame" size={18} color={colors.heart} />
+              <Ionicons name="flame" size={18} color={colors.accent} />
               <AppText variant="label">
                 {t.journey.streak}: {game.streak}
               </AppText>
             </View>
-            <AppText variant="label" color={colors.primaryDark}>
+            <AppText variant="label" color={colors.primaryText}>
               {game.xp} {t.common.xp}
             </AppText>
           </View>
@@ -83,7 +83,7 @@ export default function Journey() {
             {t.journey.finished}
           </AppText>
         ) : locked ? (
-          <AppText center weight="bold" color={colors.primaryDark}>
+          <AppText center weight="bold" color={colors.primaryText}>
             {t.journey.comeBack}
           </AppText>
         ) : (
@@ -98,57 +98,45 @@ type SectionProps = { week: Week; number: number; statusOf: (day: number) => Lev
 
 function WeekSection({ week, number, statusOf }: SectionProps) {
   const t = useStrings();
-  const width = useWindowDimensions().width - spacing.lg * 2;
+  const colors = useColors();
+  const styles = useStyles();
+  const available = useWindowDimensions().width - spacing.lg * 2;
+  const tileWidth = Math.floor((available - spacing.md * (COLUMNS - 1)) / COLUMNS);
   const days = Array.from(
     { length: week.lastDay - week.firstDay + 1 },
     (_, i) => week.firstDay + i,
   );
-  const points = days.map((_, i) => ({
-    x: WINDING[i % WINDING.length] * width,
-    y: i * ROW_HEIGHT + ROW_HEIGHT / 2,
-  }));
-  const path = points.reduce((d, p, i) => {
-    if (i === 0) return `M ${p.x} ${p.y}`;
-    const previous = points[i - 1];
-    const middle = (previous.y + p.y) / 2;
-    return `${d} C ${previous.x} ${middle} ${p.x} ${middle} ${p.x} ${p.y}`;
-  }, '');
+  const done = days.filter((day) => statusOf(day) === 'done').length;
 
   return (
-    <View>
-      <View style={styles.world}>
-        <AppText variant="heading" center>
-          {t.worlds[week.id]}
-        </AppText>
-        <AppText variant="label" center color={colors.textMuted}>
-          {fill(t.journey.weekDays, { week: number, first: week.firstDay, last: week.lastDay })}
+    <View style={styles.week}>
+      <View style={styles.weekHeader}>
+        <View style={styles.weekTitles}>
+          <AppText variant="heading">{t.worlds[week.id]}</AppText>
+          <AppText variant="label" color={colors.textMuted}>
+            {fill(t.journey.weekDays, { week: number, first: week.firstDay, last: week.lastDay })}
+          </AppText>
+        </View>
+        <AppText variant="heading" color={colors.primaryText}>
+          {done}/{days.length}
         </AppText>
       </View>
-      <View style={{ height: days.length * ROW_HEIGHT }}>
-        <Svg width={width} height={days.length * ROW_HEIGHT} style={StyleSheet.absoluteFill}>
-          <Path d={path} stroke={colors.border} strokeWidth={6} strokeDasharray="2 12" strokeLinecap="round" fill="none" />
-        </Svg>
-        {days.map((day, i) => (
-          <View
+      <View style={styles.grid}>
+        {days.map((day) => (
+          <LevelTile
             key={day}
-            style={{
-              position: 'absolute',
-              left: points[i].x - NODE_SIZE / 2,
-              top: points[i].y - NODE_SIZE / 2,
-            }}>
-            <LevelNode
-              day={day}
-              status={statusOf(day)}
-              onPress={statusOf(day) === 'current' ? () => router.push('/today') : undefined}
-            />
-          </View>
+            day={day}
+            width={tileWidth}
+            status={statusOf(day)}
+            onPress={statusOf(day) === 'current' ? () => router.push('/today') : undefined}
+          />
         ))}
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.background },
   header: { padding: spacing.lg, paddingBottom: spacing.sm },
   headerRow: {
@@ -160,11 +148,9 @@ const styles = StyleSheet.create({
   },
   stat: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   map: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
-  world: {
-    marginVertical: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 16,
-    backgroundColor: colors.primarySoft,
-  },
+  week: { gap: spacing.md, paddingTop: spacing.lg },
+  weekHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  weekTitles: { flex: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-});
+}));

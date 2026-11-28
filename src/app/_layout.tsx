@@ -1,14 +1,15 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { NoticeOverlay } from '@/components/NoticeOverlay';
 import { useAppStore } from '@/store/useAppStore';
-import { colors } from '@/theme';
 import { fontAssets } from '@/theme/fonts';
+import { useColors } from '@/theme/useTheme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,6 +35,25 @@ export default function RootLayout() {
   const hydrated = useAppStore((s) => s.hydrated);
   const onboarded = useAppStore((s) => s.game !== null && s.goals !== null);
   const ready = hydrated && (fontsLoaded || fontError !== null);
+  const colors = useColors();
+  const dark = useAppStore((s) => s.themeMode === 'dark');
+  const base = dark ? DarkTheme : DefaultTheme;
+  // Keeps navigation transitions and the tab bar in the app theme.
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
+  }, [colors.background]);
 
   useDailySync(ready);
 
@@ -44,8 +64,8 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <>
-      <StatusBar style="dark" />
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={onboarded}>
@@ -59,6 +79,6 @@ export default function RootLayout() {
         </Stack.Protected>
       </Stack>
       {onboarded ? <NoticeOverlay /> : null}
-    </>
+    </ThemeProvider>
   );
 }

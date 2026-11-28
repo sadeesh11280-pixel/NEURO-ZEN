@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -20,7 +20,8 @@ import { sessionForDay, sessionMinutes } from '@/content/sessions';
 import { phaseAt, formatClock } from '@/content/timer';
 import { useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 const CIRCLE = 240;
 const SMALL = 0.58;
@@ -29,6 +30,8 @@ const TICK_MS = 200;
 export default function Breathe() {
   useKeepAwake();
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   const language = useAppStore((s) => s.language);
   const finishMission = useAppStore((s) => s.finishMission);
   const [day] = useState(() => useAppStore.getState().game?.currentDay ?? 1);
@@ -157,7 +160,7 @@ export default function Breathe() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
   halo: {
     width: CIRCLE,
@@ -176,4 +179,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   clock: { fontVariant: ['tabular-nums'] },
-});
+}));

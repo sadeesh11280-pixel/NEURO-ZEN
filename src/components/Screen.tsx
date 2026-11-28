@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { themedStyles } from '@/theme/useTheme';
 
 type Props = {
   children: ReactNode;
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function Screen({ children, footer, edges = ['top', 'bottom'] }: Props) {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
@@ -21,8 +23,8 @@ export function Screen({ children, footer, edges = ['top', 'bottom'] }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, padding: spacing.lg, gap: spacing.lg },
   footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
-});
+}));

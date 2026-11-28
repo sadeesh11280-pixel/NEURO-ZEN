@@ -3,10 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { MAX_HEARTS } from '@/game/engine';
 import { fill, useStrings } from '@/i18n';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { useColors } from '@/theme/useTheme';
 
 export function HeartsBar({ hearts, size = 22 }: { hearts: number; size?: number }) {
   const t = useStrings();
+  const colors = useColors();
   return (
     <View
       accessible

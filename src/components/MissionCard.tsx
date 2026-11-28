@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useStrings } from '@/i18n';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { radius, shadow, spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
 
@@ -19,6 +20,8 @@ type Props = {
 
 export function MissionCard({ icon, label, title, done, onPress }: Props) {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,7 +31,7 @@ export function MissionCard({ icon, label, title, done, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [styles.card, done && styles.done, pressed && styles.pressed]}>
       <View style={styles.icon}>
-        <Ionicons name={icon} size={26} color={colors.primaryDark} />
+        <Ionicons name={icon} size={26} color={colors.primaryText} />
       </View>
       <View style={styles.text}>
         <AppText variant="label" color={colors.textMuted}>
@@ -45,7 +48,7 @@ export function MissionCard({ icon, label, title, done, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -66,4 +69,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1 },
-});
+}));

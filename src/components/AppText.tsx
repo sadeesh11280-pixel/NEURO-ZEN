@@ -2,8 +2,9 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import type { Language } from '@/game/types';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, typeScale } from '@/theme';
+import { typeScale } from '@/theme';
 import { fontFamily, type FontWeightName } from '@/theme/fonts';
+import { useColors } from '@/theme/useTheme';
 
 type Props = TextProps & {
   variant?: keyof typeof typeScale;
@@ -18,13 +19,14 @@ type Props = TextProps & {
 export function AppText({
   variant = 'body',
   weight,
-  color = colors.text,
+  color,
   center,
   language,
   style,
   ...props
 }: Props) {
   const current = useAppStore((s) => s.language);
+  const colors = useColors();
   const { fontSize, lineHeight, weight: defaultWeight } = typeScale[variant];
   return (
     <Text
@@ -33,7 +35,7 @@ export function AppText({
         {
           fontSize,
           lineHeight,
-          color,
+          color: color ?? colors.text,
           fontFamily: fontFamily[language ?? current][weight ?? defaultWeight],
         },
         center && styles.center,

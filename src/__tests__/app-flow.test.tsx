@@ -5,6 +5,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { en } from '@/i18n/en';
 import { ta } from '@/i18n/ta';
 import { useAppStore } from '@/store/useAppStore';
+import { palettes } from '@/theme';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -91,6 +92,32 @@ it('shows the progress and settings tabs, and switches to Tamil', async () => {
   await press(en.tabs.settings);
   await press('தமிழ்');
   expect(screen.getByText(ta.settings.reset)).toBeTruthy();
+});
+
+it('shows all 30 levels and opens only the current one', async () => {
+  await renderRouter('./src/app');
+  await onboard();
+
+  for (let day = 2; day <= 30; day++) {
+    expect(screen.getByLabelText(`Day ${day}, locked`)).toBeDisabled();
+  }
+  await fireEvent.press(screen.getByLabelText('Day 1, current level'));
+  await act(async () => {
+    jest.advanceTimersByTime(1000);
+  });
+  expect(screen.getByText(en.today.title)).toBeTruthy();
+});
+
+it('starts in the black theme and can switch to light', async () => {
+  useAppStore.setState({ themeMode: 'dark' });
+  await renderRouter('./src/app');
+  await onboard();
+  await press(en.tabs.settings);
+
+  expect(screen.getByText(en.settings.goals)).toHaveStyle({ color: palettes.dark.text });
+  await press(en.settings.themeLight);
+  expect(useAppStore.getState().themeMode).toBe('light');
+  expect(screen.getByText(en.settings.goals)).toHaveStyle({ color: palettes.light.text });
 });
 
 it('warns about a lost heart after a missed day', async () => {

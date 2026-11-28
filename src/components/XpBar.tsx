@@ -1,10 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { radius } from '@/theme';
+import { themedStyles } from '@/theme/useTheme';
 
 /** A rounded progress bar. `value` runs from 0 to 1. */
 export function XpBar({ value, label }: { value: number; label: string }) {
   const percent = Math.round(Math.min(Math.max(value, 0), 1) * 100);
+  const styles = useStyles();
   return (
     <View
       accessible
@@ -17,7 +19,7 @@ export function XpBar({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   track: {
     height: 12,
     borderRadius: radius.pill,
@@ -25,4 +27,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
-});
+}));

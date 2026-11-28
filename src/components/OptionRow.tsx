@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Language } from '@/game/types';
-import { colors, radius, spacing, TOUCH_TARGET } from '@/theme';
+import { radius, spacing, TOUCH_TARGET } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
 import type { IconName } from './MissionCard';
@@ -17,13 +18,15 @@ type Props = {
 };
 
 export function OptionRow({ title, description, icon, selected, onPress, language }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.row, selected && styles.selected]}>
-      {icon ? <Ionicons name={icon} size={26} color={colors.primaryDark} /> : null}
+      {icon ? <Ionicons name={icon} size={26} color={colors.primaryText} /> : null}
       <View style={styles.text}>
         <AppText variant="heading" language={language}>
           {title}
@@ -43,7 +46,7 @@ export function OptionRow({ title, description, icon, selected, onPress, languag
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   row: {
     minHeight: TOUCH_TARGET,
     flexDirection: 'row',
@@ -57,4 +60,4 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   text: { flex: 1 },
-});
+}));

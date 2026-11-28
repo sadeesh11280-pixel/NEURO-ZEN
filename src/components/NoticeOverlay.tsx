@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import type { GameEvent } from '@/game/types';
 import { fill, useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -17,6 +18,8 @@ import type { IconName } from './MissionCard';
 /** Shows day complete, heart lost, week restart and program complete messages. */
 export function NoticeOverlay() {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   const notice = useAppStore((s) => s.notices[0]);
   const dismiss = useAppStore((s) => s.dismissNotice);
 
@@ -38,14 +41,14 @@ export function NoticeOverlay() {
         <Animated.View entering={ZoomIn.duration(320)} style={styles.panel}>
           <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.icon}>
-              <Ionicons name={content.icon} size={44} color={colors.primaryDark} />
+              <Ionicons name={content.icon} size={44} color={colors.primaryText} />
             </View>
             <AppText variant="title" center accessibilityRole="header">
               {content.title}
             </AppText>
             <AppText center>{content.body}</AppText>
             {content.extra ? (
-              <AppText center color={colors.primaryDark} weight="bold">
+              <AppText center color={colors.primaryText} weight="bold">
                 {content.extra}
               </AppText>
             ) : null}
@@ -87,19 +90,21 @@ function describe(
   }
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   backdrop: {
     flex: 1,
     justifyContent: 'center',
     padding: spacing.xl,
-    backgroundColor: 'rgba(36, 51, 44, 0.55)',
+    backgroundColor: colors.backdrop,
   },
   panel: {
     maxHeight: '85%',
     gap: spacing.lg,
     padding: spacing.xl,
     borderRadius: radius.lg,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   content: { alignItems: 'center', gap: spacing.md },
   icon: {
@@ -110,4 +115,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

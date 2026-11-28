@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -13,7 +13,8 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { GOALS, type Goal } from '@/game/types';
 import { useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 const STEPS = ['language', 'welcome', 'goals', 'safety'] as const;
 
@@ -21,6 +22,8 @@ const RULE_ICONS: IconName[] = ['list-outline', 'calendar-outline', 'heart-outli
 
 export default function Onboarding() {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
   const startProgram = useAppStore((s) => s.startProgram);
@@ -85,7 +88,7 @@ export default function Onboarding() {
           {[t.onboarding.rule1, t.onboarding.rule2, t.onboarding.rule3, t.onboarding.rule4].map(
             (rule, i) => (
               <Card key={rule} style={styles.rule}>
-                <Ionicons name={RULE_ICONS[i]} size={24} color={colors.primaryDark} />
+                <Ionicons name={RULE_ICONS[i]} size={24} color={colors.primaryText} />
                 <AppText style={styles.ruleText}>{rule}</AppText>
               </Card>
             ),
@@ -126,7 +129,7 @@ export default function Onboarding() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   logo: {
     alignSelf: 'center',
     width: 112,
@@ -139,4 +142,4 @@ const styles = StyleSheet.create({
   },
   rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   ruleText: { flex: 1 },
-});
+}));

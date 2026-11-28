@@ -107,6 +107,9 @@ export const ta: Strings = {
   settings: {
     title: 'அமைப்புகள்',
     language: 'மொழி',
+    theme: 'தோற்றம்',
+    themeDark: 'கருப்பு',
+    themeLight: 'வெளிர்',
     goals: 'உங்கள் 2 இலக்குகள்',
     goalsHint: 'நீங்கள் இன்னும் முடிக்காத பணிகளுக்கே மாற்றங்கள் பொருந்தும்.',
     about: 'செயலி பற்றியும் பாதுகாப்பும்',

@@ -16,10 +16,12 @@ import { isDayLocked } from '@/game/engine';
 import { buildPlan } from '@/game/program';
 import { fill, useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { useColors } from '@/theme/useTheme';
 
 export default function Today() {
   const t = useStrings();
+  const colors = useColors();
   const language = useAppStore((s) => s.language);
   const game = useAppStore((s) => s.game);
   const goals = useAppStore((s) => s.goals);
@@ -32,7 +34,7 @@ export default function Today() {
       <Screen footer={<Button label={t.today.toJourney} onPress={() => router.back()} />}>
         <ScreenHeader title={t.today.title} onBack={() => router.back()} />
         <Card style={styles.locked}>
-          <Ionicons name="moon-outline" size={56} color={colors.primaryDark} />
+          <Ionicons name="moon-outline" size={56} color={colors.primaryText} />
           <AppText variant="title" center>
             {game.finished ? t.notice.finishedTitle : t.today.lockedTitle}
           </AppText>

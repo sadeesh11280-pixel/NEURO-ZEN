@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
@@ -12,13 +12,16 @@ import { PROGRAM_DAYS } from '@/game/engine';
 import { GOALS } from '@/game/types';
 import { fill, useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
+import { themedStyles, useColors } from '@/theme/useTheme';
 
 /** The calendar shows at most this many recent dates (six weeks). */
 const CALENDAR_DAYS = 42;
 
 export default function Progress() {
   const t = useStrings();
+  const colors = useColors();
+  const styles = useStyles();
   const game = useAppStore((s) => s.game);
   const today = useAppStore((s) => s.today);
 
@@ -43,7 +46,7 @@ export default function Progress() {
       <View style={styles.stats}>
         {stats.map((stat) => (
           <Card key={stat.label} style={styles.stat}>
-            <AppText variant="title" color={colors.primaryDark}>
+            <AppText variant="title" color={colors.primaryText}>
               {stat.value}
             </AppText>
             <AppText variant="label" color={colors.textMuted}>
@@ -101,7 +104,13 @@ export default function Progress() {
                 ]}>
                 <AppText
                   variant="label"
-                  color={status ? colors.onPrimary : colors.text}>
+                  color={
+                    status === 'completed'
+                      ? colors.onPrimary
+                      : status === 'missed'
+                        ? colors.onHeart
+                        : colors.text
+                  }>
                   {Number(date.slice(8))}
                 </AppText>
               </View>
@@ -119,7 +128,7 @@ export default function Progress() {
         <AppText variant="heading">{t.progress.areas}</AppText>
         {areas.map((area) => (
           <View key={area.key} style={styles.area}>
-            <Ionicons name={area.icon} size={22} color={colors.primaryDark} />
+            <Ionicons name={area.icon} size={22} color={colors.primaryText} />
             <AppText style={styles.areaName}>{area.name}</AppText>
             <AppText variant="heading">{game.missionCounts[area.key]}</AppText>
           </View>
@@ -130,6 +139,7 @@ export default function Progress() {
 }
 
 function Legend({ style, label }: { style: object; label: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.legendItem}>
       <View style={[styles.dot, style]} />
@@ -138,7 +148,7 @@ function Legend({ style, label }: { style: object; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   stat: { flexBasis: '45%', flexGrow: 1, gap: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -168,4 +178,4 @@ const styles = StyleSheet.create({
   },
   area: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 40 },
   areaName: { flex: 1 },
-});
+}));

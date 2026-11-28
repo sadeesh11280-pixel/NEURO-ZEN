@@ -14,10 +14,12 @@ import { cardForDay } from '@/content/cards';
 import { GOALS } from '@/game/types';
 import { useStrings } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { useColors } from '@/theme/useTheme';
 
 export default function ChallengeCardScreen() {
   const t = useStrings();
+  const colors = useColors();
   const language = useAppStore((s) => s.language);
   const finishMission = useAppStore((s) => s.finishMission);
   // The day is fixed when the screen opens: finishing the last mission moves
@@ -48,7 +50,7 @@ export default function ChallengeCardScreen() {
       }>
       <ScreenHeader title={t.goals[goal].name} onBack={() => router.back()} />
       <Card style={styles.card}>
-        <Ionicons name={GOAL_ICONS[goal]} size={56} color={colors.primaryDark} />
+        <Ionicons name={GOAL_ICONS[goal]} size={56} color={colors.primaryText} />
         <AppText variant="title" center>
           {text.title}
         </AppText>

@@ -44,13 +44,14 @@ npx expo-doctor
 | `src/store/` | Saved progress (Zustand and AsyncStorage) |
 | `src/content/` | Challenge cards and breathing sessions |
 | `src/i18n/` | English and Tamil interface text |
-| `src/theme/` | Zen Garden design tokens and fonts |
+| `src/theme/` | Design tokens for the Black Zen (default) and light themes, and fonts |
 | `src/components/` | Reusable interface components |
 
 ## Status
 
 - [x] Design system, language switch and game rules
-- [x] Onboarding, journey map, daily missions, breathing player, progress and settings
+- [x] Black Zen and light themes
+- [x] Onboarding, 30-day level grid, daily missions, breathing player, progress and settings
 - [x] Challenge cards for days 1-7
 - [ ] Test on a physical phone
 - [ ] Review of the Tamil text by a fluent reader
