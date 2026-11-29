@@ -26,6 +26,14 @@ Without a cable, run `npx expo start` and scan the QR code with Expo Go while th
 
 Development builds show testing tools: **Settings > Move forward 1 day**, and a button that skips the breathing timer.
 
+## Build an installable APK
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+This uploads the code to Expo and needs access to the Expo project set in `app.json`. The APK runs without Expo Go or a computer. The testing tools are hidden in it.
+
 ## Checks
 
 ```bash
@@ -56,5 +64,6 @@ npx expo-doctor
 - [ ] Test on a physical phone
 - [ ] Review of the Tamil text by a fluent reader
 - [ ] Professional review of the safety wording, especially the Urges cards
-- [ ] App icon, splash image and final polish
+- [x] App icon and splash image
+- [ ] Final polish
 - [ ] Installable test build
